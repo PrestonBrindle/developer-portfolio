@@ -15,3 +15,11 @@ test('project filters and theme persistence', async ({page}) => {
 test('mobile viewport has no document overflow or page errors',async ({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:320,height:800});await page.goto(url);await expect(page.locator('h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);expect(errors).toEqual([]);
 });
+
+test('all five consolidated demo routes render',async ({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);const links=page.locator('#demos a[href^="./demos/"]');await expect(links).toHaveCount(5);
+ const hrefs=await links.evaluateAll(a=>a.map(x=>x.href));
+ for(const href of hrefs){const response=await page.goto(href);expect(response?.ok()).toBe(true);await expect(page.locator('h1')).toBeVisible();}
+ expect(errors).toEqual([]);
+});
